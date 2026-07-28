@@ -1,0 +1,679 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Какой я лидер? | Интерактивный тест</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #F5F0E6;
+            --text-color: #1A2C3E;
+            --gold: #D4AF37;
+            --sage: #8AAE92;
+            --sage-light: #d4e5d8;
+            --white: #FFFFFF;
+            --shadow: 0 8px 24px rgba(26, 44, 62, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle Background Ad Watermark */
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 8vw;
+            font-weight: 900;
+            color: var(--sage);
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 0;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .bg-watermark span {
+            display: block;
+            font-size: 4vw;
+            color: var(--gold);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Top Area Reserved for Title (Memory 3) */
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            background: linear-gradient(135deg, var(--sage-light) 0%, var(--bg-color) 100%);
+            border-radius: 0 0 40px 40px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid var(--gold);
+        }
+
+        .cartoon-kids {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--text-color);
+            text-shadow: 2px 2px 0px var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--sage);
+            font-weight: 700;
+        }
+
+        /* Quiz Cards */
+        .quiz-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-card:hover {
+            border-color: var(--sage);
+            transform: translateY(-2px);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--white);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 36px;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            background: var(--bg-color);
+            border: 2px solid var(--sage);
+            border-radius: 16px;
+            padding: 15px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-btn:hover {
+            background: var(--sage-light);
+            border-color: var(--gold);
+            transform: scale(1.02);
+        }
+
+        .option-btn.selected {
+            background: var(--gold);
+            color: var(--white);
+            border-color: var(--text-color);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Result Section */
+        #result-section {
+            display: none;
+            background: var(--white);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 4px solid var(--gold);
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-emoji {
+            font-size: 5rem;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--text-color);
+            margin-bottom: 15px;
+        }
+
+        .result-desc {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            color: #4a5568;
+        }
+
+        .restart-btn {
+            background: var(--sage);
+            color: var(--white);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(138, 174, 146, 0.4);
+        }
+
+        .restart-btn:hover {
+            background: var(--text-color);
+            transform: translateY(-3px);
+        }
+
+        /* Dropdown for Leaders */
+        .leaders-dropdown {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        details {
+            background: var(--bg-color);
+            border-radius: 16px;
+            border: 2px solid var(--sage);
+            overflow: hidden;
+        }
+
+        summary {
+            padding: 20px;
+            font-weight: 900;
+            font-size: 1.2rem;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-color);
+            transition: background 0.3s;
+        }
+
+        summary:hover {
+            background: var(--sage-light);
+        }
+
+        summary::after {
+            content: '🔽';
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+
+        details[open] summary::after {
+            transform: rotate(180deg);
+        }
+
+        .leaders-content {
+            padding: 20px;
+            background: var(--white);
+            border-top: 2px solid var(--sage);
+        }
+
+        .leader-category {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--bg-color);
+            border-radius: 12px;
+            border-left: 4px solid var(--gold);
+        }
+
+        .leader-category h4 {
+            color: var(--text-color);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .leader-category ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .leader-category li {
+            padding: 6px 0;
+            font-size: 0.95rem;
+            border-bottom: 1px dashed var(--sage);
+        }
+
+        .leader-category li:last-child {
+            border-bottom: none;
+        }
+
+        /* Ad Banner (Non-intrusive, fixed bottom) */
+        .ad-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(90deg, var(--text-color) 0%, #2d4a66 100%);
+            color: var(--white);
+            padding: 12px 20px;
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+            border-top: 3px solid var(--gold);
+        }
+
+        .ad-banner-content {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.95rem;
+        }
+
+        .ad-banner strong {
+            color: var(--gold);
+            font-weight: 900;
+        }
+
+        .ad-link {
+            color: var(--sage-light);
+            text-decoration: none;
+            font-weight: 700;
+            border-bottom: 1px dashed var(--gold);
+            transition: color 0.3s;
+        }
+
+        .ad-link:hover {
+            color: var(--gold);
+            border-bottom-style: solid;
+        }
+
+        .ad-badge {
+            background: var(--gold);
+            color: var(--text-color);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        /* Spacer for fixed banner */
+        .spacer {
+            height: 100px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: var(--sage-light);
+            border-radius: 20px;
+            height: 12px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--sage) 0%, var(--gold) 100%);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 20px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .cartoon-kids { font-size: 3rem; }
+            .ad-banner-content { flex-direction: column; gap: 8px; }
+            .option-btn { font-size: 0.9rem; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Subtle Background Watermark Ad -->
+    <div class="bg-watermark">
+        МЯГКАЯ МАТЕМАТИКА
+        <span>ОГЭ • ЕГЭ • ОЛИМПИАДЫ (1-4 класс)</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="cartoon-kids">👦🏼 👧🏻 👦🏽</div>
+            <h1>Какой я лидер?</h1>
+            <p class="subtitle">Узнай свою суперсилу по модели Ицхака Адизеса! 🚀</p>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div id="quiz-container">
+            <!-- Questions will be injected here by JS -->
+        </div>
+
+        <div id="result-section">
+            <div class="result-emoji" id="resultEmoji">🌟</div>
+            <h2 class="result-title" id="resultTitle">Твой результат</h2>
+            <p class="result-desc" id="resultDesc">Описание</p>
+            
+            <div class="leaders-dropdown">
+                <details>
+                    <summary>👑 Посмотреть примеры великих лидеров каждого стиля</summary>
+                    <div class="leaders-content">
+                        <div class="leader-category">
+                            <h4>🔥 Производитель (P) — «Самый активный в игре»</h4>
+                            <ul>
+                                <li><strong>Пётр I:</strong> Построил флот и основал Санкт-Петербург, человек конкретных дел.</li>
+                                <li><strong>Стив Джобс:</strong> Создал революционные гаджеты, ориентируясь на идеальный результат.</li>
+                                <li><strong>Георгий Жуков:</strong> Полководец, который всегда добивался победы.</li>
+                            </ul>
+                        </div>
+                        <div class="leader-category">
+                            <h4>📚 Администратор (A) — «Главный по правилам»</h4>
+                            <ul>
+                                <li><strong>Дмитрий Менделеев:</strong> Навёл порядок в науке, создав Палату мер и весов.</li>
+                                <li><strong>Эльвира Набиуллина:</strong> Держит строгий порядок и стабильность в финансах страны.</li>
+                                <li><strong>Отто фон Бисмарк:</strong> Создал чёткую и прочную систему управления государством.</li>
+                            </ul>
+                        </div>
+                        <div class="leader-category">
+                            <h4>🎨 Предприниматель (E) — «Генератор идей»</h4>
+                            <ul>
+                                <li><strong>Сергей Королёв:</strong> Придумал и воплотил полёт человека в космос.</li>
+                                <li><strong>Павел Дуров:</strong> Создал «ВКонтакте» и Telegram, меняя правила игры.</li>
+                                <li><strong>Михаил Ломоносов:</strong> Первый русский академик, генератор научных идей.</li>
+                            </ul>
+                        </div>
+                        <div class="leader-category">
+                            <h4>🤗 Интегратор (I) — «Миротворец»</h4>
+                            <ul>
+                                <li><strong>Александр Невский:</strong> Умел договариваться и объединять людей ради общей цели.</li>
+                                <li><strong>Нельсон Мандела:</strong> Символ примирения, объединивший всю страну после трудных времён.</li>
+                                <li><strong>Сергий Радонежский:</strong> Духовный лидер, мирил князей и вдохновлял на единство.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <button class="restart-btn" onclick="restartQuiz()" style="margin-top: 25px;">🔄 Пройти тест заново</button>
+        </div>
+
+        <div class="spacer"></div>
+    </div>
+
+    <!-- Fixed Non-intrusive Ad Banner -->
+    <div class="ad-banner">
+        <div class="ad-banner-content">
+            <span class="ad-badge">Мягкая математика</span>
+            <span>🌟 Подготовка к <strong>ОГЭ / ЕГЭ / Олимпиадам (1-4 классы)</strong> 🌟</span>
+            <a href="https://vk.com/smartskillsmaria" target="_blank" class="ad-link">📢 Подписаться на группу VK</a>
+            <span>|</span>
+            <a href="https://vk.com/im/convo/-229273902?entrypoint=community_page&tab=all" target="_blank" class="ad-link">✉️ Написать Марии Абрамовой</a>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "Когда вы играете в команде, вы чаще всего:",
+                options: [
+                    { text: "⚽ Забиваю голы и бегу вперёд, чтобы мы победили!", type: "P" },
+                    { text: "📏 Слежу, чтобы все играли честно и по правилам.", type: "A" },
+                    { text: "💡 Придумываю новую, ещё более крутую игру!", type: "E" },
+                    { text: "🤗 Слежу, чтобы никто не ссорился и всем было весело.", type: "I" }
+                ]
+            },
+            {
+                text: "Если у тебя появилось новое дело или хобби, ты:",
+                options: [
+                    { text: "🏃 Сразу начинаю делать, без долгих раздумий!", type: "P" },
+                    { text: "📋 Сначала читаю инструкцию и готовлю всё по порядку.", type: "A" },
+                    { text: "🚀 Придумываю 10 новых, необычных способов это сделать!", type: "E" },
+                    { text: "🤝 Зову друзей, чтобы сделать это вместе и помочь друг другу.", type: "I" }
+                ]
+            },
+            {
+                text: "Когда ты строишь сложный конструктор:",
+                options: [
+                    { text: "🏗️ Быстро собираю самую главную и большую часть!", type: "P" },
+                    { text: "🧩 Аккуратно сортирую все детали по цвету и размеру.", type: "A" },
+                    { text: "🛸 Строю что-то совершенно необычное, чего нет в инструкции!", type: "E" },
+                    { text: "🧸 Помогаю другим детям, если у них что-то не получается.", type: "I" }
+                ]
+            },
+            {
+                text: "Если твой друг расстроен, ты:",
+                options: [
+                    { text: "🏃‍♂️ Предлагаю быстро отвлечься и пойти активно играть!", type: "P" },
+                    { text: "📝 Спокойно спрашиваю, что именно случилось, по порядку.", type: "A" },
+                    { text: "🎭 Придумываю смешную историю или шутку, чтобы рассмешить!", type: "E" },
+                    { text: "💖 Обнимаю, слушаю и поддерживаю, пока он не успокоится.", type: "I" }
+                ]
+            },
+            {
+                text: "В школьном групповом проекте ты обычно:",
+                options: [
+                    { text: "💪 Делаю самую важную и сложную часть работы сам!", type: "P" },
+                    { text: "✅ Проверяю, всё ли мы сделали точно по заданию учителя.", type: "A" },
+                    { text: "🌟 Предлагаю самую интересную и необычную тему для проекта!", type: "E" },
+                    { text: "🕊️ Слежу, чтобы все ребята в группе участвовали и никто не обижался.", type: "I" }
+                ]
+            },
+            {
+                text: "Твоя комната больше всего похожа на:",
+                options: [
+                    { text: "🌪️ Штаб: в постоянном движении, вещи там, где их удобно быстро схватить!", type: "P" },
+                    { text: "🗄️ Библиотеку: всё аккуратно разложено по своим полочкам и местам.", type: "A" },
+                    { text: "🎨 Мастерскую: постоянно меняется, появляются новые поделки и изобретения!", type: "E" },
+                    { text: "🛋️ Уютное гнёздышко: с мягкими игрушками и местом для гостей.", type: "I" }
+                ]
+            },
+            {
+                text: "Если бы у тебя была суперсила, ты бы выбрал:",
+                options: [
+                    { text: "⚡ Скорость, энергия и умение всегда добиваться цели!", type: "P" },
+                    { text: "🔍 Внимание к деталям и способность наводить порядок во всём!", type: "A" },
+                    { text: "🌈 Безграничная фантазия и креативность, чтобы придумывать новое!", type: "E" },
+                    { text: "🌻 Доброта, эмпатия и умение всех подружить между собой!", type: "I" }
+                ]
+            },
+            {
+                text: "Когда ты что-то обещаешь, ты:",
+                options: [
+                    { text: "🏁 Делаю это как можно быстрее, чтобы уже было готово!", type: "P" },
+                    { text: "📅 Записываю это в ежедневник, чтобы точно не забыть и сделать правильно.", type: "A" },
+                    { text: "✨ Думаю, как можно выполнить это ещё лучше и интереснее, чем обещал!", type: "E" },
+                    { text: "🤝 Убеждаюсь, что это обещание не расстроит моих друзей и близких.", type: "I" }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let scores = { P: 0, A: 0, E: 0, I: 0 };
+
+        function renderQuestion() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            
+            const q = questions[currentQuestion];
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            
+            let optionsHtml = '';
+            q.options.forEach((opt, index) => {
+                optionsHtml += `
+                    <button class="option-btn" onclick="selectOption('${opt.type}', this)">
+                        ${opt.text}
+                    </button>
+                `;
+            });
+
+            card.innerHTML = `
+                <span class="question-number">${currentQuestion + 1}</span>
+                <div class="question-text">${q.text}</div>
+                <div class="options">
+                    ${optionsHtml}
+                </div>
+            `;
+            
+            container.appendChild(card);
+            updateProgress();
+        }
+
+        function selectOption(type, btnElement) {
+            // Visual feedback
+            const buttons = btnElement.parentElement.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            btnElement.classList.add('selected');
+            
+            // Record score
+            scores[type]++;
+            
+            // Delay for smooth UX
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    renderQuestion();
+                } else {
+                    showResult();
+                }
+            }, 400);
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResult() {
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('progressBar').style.width = '100%';
+            
+            const resultSection = document.getElementById('result-section');
+            resultSection.style.display = 'block';
+            
+            // Find max score
+            let maxScore = 0;
+            let leaderType = '';
+            
+            for (const [type, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    leaderType = type;
+                }
+            }
+            
+            // Fallback for ties or low scores (default to balanced or first max)
+            if (maxScore === 0) leaderType = 'I'; 
+            
+            const results = {
+                P: {
+                    emoji: '🔥',
+                    title: 'Ты — Самый активный в игре! (Производитель)',
+                    desc: 'Ты нацелен на результат! Ты не боишься работы, быстро принимаешь решения и ведёшь за собой. Твоя суперсила — трудолюбие и решительность. <br><br><strong>Совет для роста:</strong> Учись делегировать задачи и доверять другим, не всё нужно делать самому!'
+                },
+                A: {
+                    emoji: '📚',
+                    title: 'Ты — Главный по правилам! (Администратор)',
+                    desc: 'Ты создаёшь порядок и стабильность! Ты внимателен к деталям, любишь инструкции и делаешь всё качественно и надёжно. <br><br><strong>Совет для роста:</strong> Не бойся иногда действовать быстрее, даже если всё не идеально. Ошибки — это часть обучения!'
+                },
+                E: {
+                    emoji: '🎨',
+                    title: 'Ты — Генератор идей! (Предприниматель)',
+                    desc: 'Ты видишь будущее и придумываешь крутые новые вещи! Ты смелый, креативный и вдохновляешь других своими замыслами. <br><br><strong>Совет для роста:</strong> Старайся доводить начатое до конца и обращай внимание на мелкие детали реализации.'
+                },
+                I: {
+                    emoji: '🤗',
+                    title: 'Ты — Миротворец! (Интегратор)',
+                    desc: 'Ты объединяешь людей! Ты умеешь слушать, создавать атмосферу доверия и мирить тех, кто поссорился. Ты — клей, который держит команду вместе. <br><br><strong>Совет для роста:</strong> Не бойся принимать трудные решения, даже если они могут кому-то не понравиться. Твоё мнение важно!'
+                }
+            };
+            
+            const res = results[leaderType];
+            document.getElementById('resultEmoji').textContent = res.emoji;
+            document.getElementById('resultTitle').textContent = res.title;
+            document.getElementById('resultDesc').innerHTML = res.desc;
+            
+            // Scroll to result
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            scores = { P: 0, A: 0, E: 0, I: 0 };
+            document.getElementById('result-section').style.display = 'none';
+            document.getElementById('quiz-container').style.display = 'block';
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize
+        renderQuestion();
+    </script>
+</body>
+</html>
+```
